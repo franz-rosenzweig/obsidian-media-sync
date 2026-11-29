@@ -1,0 +1,125 @@
+# obsidian-media-sync settings. Copy this to config.toml (which git ignores) and
+# fill in the sections for the servers you have; a script only reads its own
+# section. Relative paths are relative to this file, except folders and
+# templates, which are inside the vault.
+#
+# Every API key can come from the environment instead of this file:
+# JELLYFIN_API_KEY, OMDB_API_KEY, HARDCOVER_API_KEY, KOMGA_API_KEYS.
+
+vault = "~/Obsidian/My Vault"
+state_dir = "./state"          # state files, the Hardcover baseline, logs/
+# log_dir = "./state/logs"
+
+# Folders inside the vault the scripts never walk (templates carry `type:` too).
+ignore_folders = ["Templates"]
+
+# A tag put on its own line under the frontmatter of every note these scripts
+# create, so you can tell them from your own. Empty = no tag.
+created_tag = ""               # e.g. "#from-media-sync"
+
+# Run as:  $NOTIFY_CMD "<title>" "<message>". The NOTIFY_CMD environment
+# variable wins over this. Unset = messages go to stderr.
+notify_cmd = ""                # e.g. "ntfy publish my-topic", "apprise -vv mailto://..."
+
+
+[jellyfin]
+url = "http://localhost:8096"  # or JELLYFIN_URL
+api_key = ""                   # or JELLYFIN_API_KEY (Dashboard > API Keys)
+user = ""                      # the Jellyfin user whose watch history counts (or JELLYFIN_USER)
+omdb_api_key = ""              # or OMDB_API_KEY; only needed to create notes for films and shows
+
+# Path prefixes as JELLYFIN sees them (inside its container). Empty = all.
+movie_paths = []               # e.g. ["/media/films", "/media/anime"]
+series_paths = []              # e.g. ["/media/shows", "/media/anime"]
+anime_paths = []               # notes for things in here are built from MyAnimeList
+
+# Where new notes go and what they look like. Blank = the Media DB plugin's own
+# settings if the vault has it, else Reference/movies, templates/Movie.md and so on.
+movie_folder = ""
+movie_template = ""
+movie_filename = ""            # e.g. "{{ title }} ({{ year }})"
+series_folder = ""
+series_template = ""
+series_filename = ""
+
+max_writes = 400
+max_creates = 25
+
+[jellyfin.keys]                # the frontmatter keys it owns, renamed if you like
+watched = "watched"
+consuming = "consuming"
+status = "status"
+lastWatched = "lastWatched"
+episodesWatched = "episodesWatched"
+episodesTotal = "episodesTotal"
+
+
+[navidrome]
+database = "/var/lib/navidrome/navidrome.db"   # read-only
+user = ""
+min_plays = 0                  # also make notes for albums played this many times (0 = starred only)
+max_creates = 20
+folder = ""
+template = ""
+filename = ""                  # e.g. "{{ title }} (by {{ ENUM:artists }} - {{ year }})"
+
+[navidrome.keys]
+listened = "listened"
+status = "status"
+lastListened = "lastListened"
+playCount = "playCount"
+
+
+[audiobookshelf]
+database = "/path/to/audiobookshelf/config/absdatabase.sqlite"   # read-only
+user = ""
+
+[audiobookshelf.keys]          # must not overlap with [hardcover.keys]
+listening = "listening"
+listened = "listened"
+listenProgress = "listenProgress"
+lastListened = "lastListened"
+
+
+[manga]
+library = "/data/manga"        # one folder per series, as THIS machine sees it
+komga_url = "http://localhost:25600"
+komga_root = "/data/manga"     # the same folder as KOMGA sees it
+komga_api_keys = []            # one per Komga account you read as (or KOMGA_API_KEYS, comma-separated)
+mangadex_lookup = true         # look series up on MangaDex for ids and volume maps
+series_map = ""                # optional hand-written JSON, see manga-sync.py
+max_creates = 10
+folder = ""
+template = ""
+filename = ""
+
+[manga.keys]
+read = "read"
+consuming = "consuming"
+chaptersRead = "chaptersRead"
+lastRead = "lastRead"
+
+
+[hardcover]
+api_key = ""                   # or HARDCOVER_API_KEY (hardcover.app > Settings > API)
+books_folder = "Reference/books"
+filename = "{{ title }} ({{ author }} - {{ date }})"
+rating_scale = 10              # the scale ratings use in your notes: 10 or 5
+max_writes = 40
+
+# Does another tool also write `progress` into book notes (an e-reader sync that
+# copies the device's current position, say)? Then set this to true, so this
+# script never pulls Hardcover's number over it and only pushes from it.
+progress_written_by_other_tool = false
+# ...and if that tool marks the notes it handles (a comment it wraps around its
+# highlights, say), put the marker here: then only those notes count as its.
+progress_marker = ""
+
+[hardcover.keys]
+rating = "rating"
+status = "status"
+read = "read"
+consuming = "consuming"
+progress = "progress"
+bookId = "hardcoverBookId"
+privacy = "hardcoverPrivacy"

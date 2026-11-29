@@ -1,0 +1,18 @@
+# your settings and secrets
+config.toml
+.env
+*.env
+!*.example.env
+
+# what the scripts remember
+state/
+logs/
+*.log
+*.json.tmp
+*.failures
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
